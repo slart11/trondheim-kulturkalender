@@ -5,40 +5,574 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Trondheim Kulturkalender — Eleseus</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; padding: 32px 16px; }
-    main { max-width: 760px; margin: 0 auto; }
-    h1 { font-size: 2rem; margin: 0 0 24px; }
-    h2 { font-size: 1.35rem; margin: 32px 0 14px; border-bottom: 2px solid #cbd5e1; padding-bottom: 6px; }
-    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; }
-    .card h3 { margin: 0 0 8px; font-size: 1.1rem; }
-    .card p { margin: 0; line-height: 1.55; color: #334155; }
-    a { color: #1d4ed8; text-decoration: none; font-weight: 500; }
-    a:hover { text-decoration: underline; }
-    footer { margin-top: 36px; font-size: 0.85rem; color: #64748b; }
+    :root {
+      --bg: #f7f4ef;
+      --surface: #ffffff;
+      --surface-muted: #f0ece4;
+      --text: #1c1917;
+      --text-muted: #57534e;
+      --accent: #1e3a5f;
+      --accent-soft: #e8eef5;
+      --gold: #8a6d3b;
+      --border: #e2ddd5;
+      --badge-free-bg: #e6f4ea;
+      --badge-free-fg: #137333;
+      --badge-sold-bg: #fce8e6;
+      --badge-sold-fg: #a50e0e;
+      --radius: 12px;
+      --shadow: 0 4px 18px rgba(28, 25, 23, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header.hero {
+      background: linear-gradient(135deg, #162a45 0%, #1e3a5f 60%, #2a4d7a 100%);
+      color: #ffffff;
+      padding: 48px 20px 38px;
+      text-align: center;
+      border-bottom: 4px solid #b08d57;
+    }
+    header.hero .eyebrow {
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #e6d5b8;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    header.hero h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.9rem, 4vw, 2.75rem);
+      font-weight: 700;
+      margin: 0 0 10px;
+      letter-spacing: -0.01em;
+    }
+    header.hero p.subtitle {
+      margin: 0 auto;
+      max-width: 620px;
+      color: #dbe6f2;
+      font-size: 1rem;
+    }
+
+    nav.toc {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    nav.toc ul {
+      list-style: none;
+      margin: 0 auto;
+      padding: 0;
+      max-width: 1120px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 14px;
+    }
+    nav.toc a {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    nav.toc a:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+
+    section.category {
+      margin-bottom: 48px;
+      scroll-margin-top: 72px;
+    }
+    section.category h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.55rem;
+      color: var(--accent);
+      margin: 0 0 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    section.category h2 span.count {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 22px;
+    }
+
+    article.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    article.card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px rgba(28, 25, 23, 0.09);
+    }
+
+    figure.card-media {
+      margin: 0;
+      background: var(--surface-muted);
+      border-bottom: 1px solid var(--border);
+    }
+    figure.card-media img {
+      display: block;
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      background: #e7e2d8;
+    }
+    figure.card-media figcaption {
+      padding: 8px 16px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: #faf8f4;
+      border-top: 1px solid var(--border);
+    }
+
+    .no-image {
+      height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px;
+      background: repeating-linear-gradient(
+        -45deg,
+        #f4f0e8,
+        #f4f0e8 10px,
+        #ede8de 10px,
+        #ede8de 20px
+      );
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      font-style: italic;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-body {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .card-body h3 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.2rem;
+      line-height: 1.3;
+      margin: 0 0 12px;
+      color: var(--text);
+    }
+
+    .meta {
+      list-style: none;
+      margin: 0 0 12px;
+      padding: 0;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .meta strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .badge.free {
+      background: var(--badge-free-bg);
+      color: var(--badge-free-fg);
+    }
+    .badge.soldout {
+      background: var(--badge-sold-bg);
+      color: var(--badge-sold-fg);
+    }
+
+    .card-body p.desc {
+      margin: 0 0 16px;
+      font-size: 0.93rem;
+      color: #3f3a36;
+      flex: 1;
+    }
+
+    .card-footer {
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+    }
+    .card-footer a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .card-footer a:hover {
+      text-decoration: underline;
+    }
+
+    footer.site-footer {
+      text-align: center;
+      padding: 28px 20px 44px;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      background: #f2eee6;
+    }
+    footer.site-footer a {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    footer.site-footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: 1fr; }
+      figure.card-media img { height: 190px; }
+    }
   </style>
 </head>
 <body>
+  <header class="hero">
+    <div class="eyebrow">Trondheim · Utvalgte kulturarrangementer</div>
+    <h1>Kulturkalender for Trondheim</h1>
+    <p class="subtitle">Kuratert oversikt over kommende foredrag, scenekunst, konserter og utstillinger fra 26. november til 21. desember 2026.</p>
+  </header>
+
+  <nav class="toc" aria-label="Kategorier">
+    <ul>
+      <li><a href="#foredrag">Foredrag og samtaler (3)</a></li>
+      <li><a href="#teater">Teater, show og standup (2)</a></li>
+      <li><a href="#konserter">Konserter (5)</a></li>
+      <li><a href="#utstillinger">Utstillinger og annet (2)</a></li>
+    </ul>
+  </nav>
+
   <main>
-    <h1>Kulturkalender Trondheim — 25. november 2026</h1>
-<h2>Foredrag og samtaler</h2>
-<article class="card"><h3>Lunsj blant bøkene: Jul med Trine Myhr</h3><p>Onsdag 2. desember 2026 kl. 12:00–12:30 på Trondheim folkebibliotek (Hovedbiblioteket). Gratis inngang. Semestersiste lunsjforedrag med litteraturtips og samtale blant bøkene (<a href="https://trondheim.whatson.no/events/lunsj-blant-boekene-MjI3OTQzLDIwMjYtMTEtMTggMTE6MDA=" target="_blank" rel="noopener">What&#x27;s On Trondheim</a>).</p></article>
-<article class="card"><h3>Sitt og lytt</h3><p>Torsdag 3. desember 2026 kl. 17:30–18:30 på Trondheim folkebibliotek (Hovedbiblioteket). Gratis inngang. Høytlesning av noveller og dikt med kaffe og te i uformelle omgivelser (<a href="https://trondheim.whatson.no/events/sitt-og-lytt-MjI3NzcyLDIwMjYtMTEtMDUgMTY6MzA=" target="_blank" rel="noopener">What&#x27;s On Trondheim</a>).</p></article>
-<article class="card"><h3>Anton M. Bøifot: De utstøtte</h3><p>Torsdag 10. desember 2026 kl. 19:00–20:30 på Litteraturhuset i Trondheim (Sellanraa). Gratis (krever forhåndsreservasjon av gratisbillett). Forfatteren presenterer bok 2 i romanserien <em>Bakenfor og langs grensen</em> med bildevisning og opplesing (<a href="https://litteraturhusetitrondheim.no/program/anton-m-boifot-de-utstotte/" target="_blank" rel="noopener">Litteraturhuset i Trondheim</a>).</p></article>
-<h2>Teater, show og standup</h2>
-<article class="card"><h3>Nye Hjorten Teaters Spektakulære Juleshow</h3><p>Premiere onsdag 25. november 2026 (spilles til 19. desember; 26.–28. nov. kl. 18:30/21:00) på Nye Hjorten Teater (Hovedscenen). Fra kr 345,- (<strong>Utsolgt</strong> 26.–28. nov.). Juleshow med musikk og nyskrevne sketsjer av Mads Bones, Kyrre Havdal og Olve Løseth (<a href="https://nyehjortenteater.no/program/juleshow-26" target="_blank" rel="noopener">Nye Hjorten Teater</a>).</p></article>
-<article class="card"><h3>Et Latterlig Juleshow – julebord med Stand Up Trondheim</h3><p>4.–12. desember 2026 (bl.a. onsdag 9. desember kl. 17:00) på Trondheim Spektrum (Elvesvingen). Pris oppgis ved bestilling. Kombinert julebord og humorshow med komikere fra Stand Up Trondheim (<a href="https://trondheim.whatson.no/events/et-latterlig-juleshow-MjQyMjExLDIwMjYtMTItMDkgMTc6MDA=" target="_blank" rel="noopener">What&#x27;s On Trondheim</a>).</p></article>
-<h2>Konserter</h2>
-<article class="card"><h3>Maria Mena</h3><p>Onsdag 25. november 2026 kl. 20:00–21:30 på Olavshallen (Store sal). Ordinær kr 740,-. Jubileumskonsert i anledning artistens 40-årsdag og 25 år som plateartist (<a href="https://www.olavshallen.no/forestillinger/2025-11-24-maria-mena" target="_blank" rel="noopener">Olavshallen</a>).</p></article>
-<article class="card"><h3>Lars Winnerbäck</h3><p>Fredag 27. november 2026 kl. 19:30 (dørene åpner kl. 18:00) i Trondheim Spektrum. Pris via billettleverandør. Stor arenakonsert med den svenske låtskriveren og bandet hans (<a href="https://trondheimspektrum.no/arrangement/lars-winnerback-i-trondheim-spektrum" target="_blank" rel="noopener">Trondheim Spektrum</a>).</p></article>
-<article class="card"><h3>Trondheimsbrisen</h3><p>Fredag 27. november 2026 kl. 18:00 på Rosendal Teater (Rosendal Kafé). Billett via Rosendal Teater. Konsertkveld viet indierock fra Trondheim med blant andre Future Nostalgia, Trøndershop og Skræng (<a href="https://rosendalteater.no/program/trondheimsbrisen" target="_blank" rel="noopener">Rosendal Teater</a>).</p></article>
-<article class="card"><h3>Patti Smith 80 år – En hyllestkonsert</h3><p>Tirsdag 8. desember 2026 kl. 19:30–21:00 på Olavshallen (Lille sal). Fra kr 450,-. Hyllestkonsert i regi av Rambling Women i anledning Patti Smiths 80-årsdag (<a href="https://trdevents.no/arrangement/patti-smith-80-ar-en-hyllestkonsert-O0EMTU" target="_blank" rel="noopener">TRD Events</a>).</p></article>
-<article class="card"><h3>Festkonsert for Arve Tellefsen</h3><p>Torsdag 10. desember 2026 kl. 19:30 på Olavshallen (Store sal). Ordinær kr 895,- (<strong>Utsolgt</strong> – venteliste). Storslått 90-årsfeiring for fiolinisten med venner og gjester på scenen (<a href="https://www.olavshallen.no/forestillinger/2026-10-09-festkonsert-for-arve-tellefsen" target="_blank" rel="noopener">Olavshallen</a>).</p></article>
-<article class="card"><h3>Ina Wroldsen – The Business of Christmas 2026</h3><p>Lørdag 12. desember kl. 16:30 og 20:30, samt søndag 13. desember kl. 20:00 på Olavshallen (Store sal). Ordinær kr 799,- (kl. 20:30 lørdag <strong>utsolgt</strong>, få billetter igjen søndag). Personlig førjulskonsert i Store sal (<a href="https://www.olavshallen.no/forestillinger/2026-02-16-ina-wroldsen-the-business-of-christmas-2026" target="_blank" rel="noopener">Olavshallen</a>).</p></article>
-<h2>Utstillinger og annet</h2>
-<article class="card"><h3>Elly S. Vadseth: Det som flyter mellom verdener</h3><p>Åpner fredag 4. desember 2026 (vises til 18. desember) på Trøndelag senter for samtidskunst (Fjordgata 11). Gratis inngang. Separatutstilling ved samtidskunstsenteret i Midtbyen (<a href="https://samtidskunst.no/" target="_blank" rel="noopener">Trøndelag senter for samtidskunst</a>).</p></article>
-<article class="card"><h3>Julemarkedet i Trondheim</h3><p>Onsdag 2. – mandag 21. desember 2026 på Torvet i Trondheim. Gratis adgang. Årlig førjulsmarked med lokale matprodusenter, kunsthåndverk og kulturprogram i Lavvoen (<a href="https://trdevents.no/" target="_blank" rel="noopener">TRD Events</a>).</p></article>
-    <footer>Publisert av Eleseus · <a href="https://github.com/slart11/trondheim-kulturkalender">slart11/trondheim-kulturkalender</a></footer>
+    <section id="foredrag" class="category">
+      <h2>Foredrag og samtaler <span class="count">3 arrangementer</span></h2>
+      <div class="grid">
+
+        <article class="card">
+          <figure class="card-media">
+            <img src="https://s3-bestevent-prod.innocode.dev/production/uploads/event/original_poster/227943/be9f3cfaa85c89c7d7304f2d42285614.jpg" alt="Plakat for Lunsj blant bøkene ved Trondheim folkebibliotek" loading="lazy">
+            <figcaption>Arrangementsplakat for «Lunsj blant bøkene» ved Trondheim folkebibliotek.</figcaption>
+          </figure>
+          <div class="card-body">
+            <h3>Lunsj blant bøkene: Jul med Trine Myhr</h3>
+            <div class="badges"><span class="badge free">Gratis inngang</span></div>
+            <ul class="meta">
+              <li><strong>Tid:</strong> Onsdag 2. desember 2026 kl. 12:00–12:30</li>
+              <li><strong>Sted:</strong> Trondheim folkebibliotek (Hovedbiblioteket)</li>
+            </ul>
+            <p class="desc">Semestersiste lunsjforedrag med litteraturtips og samtale blant bøkene i uformelle rammer midt på dagen.</p>
+            <div class="card-footer">
+              <a href="https://trondheim.whatson.no/events/lunsj-blant-boekene-MjI3OTQzLDIwMjYtMTEtMTggMTE6MDA=" target="_blank" rel="noopener">Les mer hos What's On Trondheim &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="no-image">
+            Ingen tilgjengelig illustrasjon for dette arrangementet.
+          </div>
+          <div class="card-body">
+            <h3>Sitt og lytt</h3>
+            <div class="badges"><span class="badge free">Gratis inngang</span></div>
+            <ul class="meta">
+              <li><strong>Tid:</strong> Torsdag 3. desember 2026 kl. 17:30–18:30</li>
+              <li><strong>Sted:</strong> Trondheim folkebibliotek (Hovedbiblioteket)</li>
+            </ul>
+            <p class="desc">Høytlesning av noveller og dikt med kaffe og te i uformelle omgivelser. Ta gjerne med håndarbeid eller len Dem tilbake og lytt.</p>
+            <div class="card-footer">
+              <a href="https://trondheim.whatson.no/events/sitt-og-lytt-MjI3NzcyLDIwMjYtMTEtMDUgMTY6MzA=" target="_blank" rel="noopener">Les mer hos What's On Trondheim &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <figure class="card-media">
+            <img src="https://litteraturhusetitrondheim.no/wp-content/uploads/2026/10/De-utstotte.png" alt="Anton M. Bøifot: De utstøtte" loading="lazy">
+            <figcaption>Offisiell arrangementsgrafikk for «Anton M. Bøifot: De utstøtte» ved Litteraturhuset i Trondheim.</figcaption>
+          </figure>
+          <div class="card-body">
+            <h3>Anton M. Bøifot: De utstøtte</h3>
+            <div class="badges"><span class="badge free">Gratis (krever forhåndsreservasjon)</span></div>
+            <ul class="meta">
+              <li><strong>Tid:</strong> Torsdag 10. desember 2026 kl. 19:00–20:30</li>
+              <li><strong>Sted:</strong> Litteraturhuset i Trondheim (Sellanraa)</li>
+            </ul>
+            <p class="desc">Forfatteren presenterer bok 2 i romanserien <em>Bakenfor og langs grensen</em> med bildevisning og opplesing.</p>
+            <div class="card-footer">
+              <a href="https://litteraturhusetitrondheim.no/program/anton-m-boifot-de-utstotte/" target="_blank" rel="noopener">Les mer hos Litteraturhuset &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <section id="teater" class="category">
+      <h2>Teater, show og standup <span class="count">2 arrangementer</span></h2>
+      <div class="grid">
+
+        <article class="card">
+          <figure class="card-media">
+            <img src="https://cdn.sanity.io/images/w3qmm82w/production/e51cb00926a69b644fbdff24cb5602b40352b257-4125x2250.jpg?w=1200&fit=max&auto=format" alt="Nye Hjorten Teaters Spektakulære Juleshow" loading="lazy">
+            <figcaption>Pressebilde fra Nye Hjorten Teaters Spektakulære Juleshow.</figcaption>
+          </figure>
+          <div class="card-body">
+            <h3>Nye Hjorten Teaters Spektakulære Juleshow</h3>
+            <div class="badges">
+              <span class="badge">Fra kr 345,-</span>
+              <span class="badge soldout">Utsolgt 26.–28. nov.</span>
+            </div>
+            <ul class="meta">
+              <li><strong>Tid:</strong> Spilles til 19. desember 2026 (26.–28. nov. kl. 18:30 / 21:00)</li>
+              <li><strong>Sted:</strong> Nye Hjorten Teater (Hovedscenen)</li>
+            </ul>
+            <p class="desc">Juleshow med musikk og nyskrevne sketsjer av Mads Bones, Kyrre Havdal og Olve Løseth.</p>
+            <div class="card-footer">
+              <a href="https://nyehjortenteater.no/program/juleshow-26" target="_blank" rel="noopener">Les mer hos Nye Hjorten Teater &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <figure class="card-media">
+            <img src="https://trondheimspektrum.no/sites/default/files/styles/node_main_image/public/media-image/2026-08/Et%20latterlig%20juleshow%20%282%29.png?itok=eIilZzpq" alt="Et Latterlig Juleshow med Stand Up Trondheim" loading="lazy">
+            <figcaption>Arrangementsgrafikk for «Et Latterlig Juleshow» i Trondheim Spektrum.</figcaption>
+          </figure>
+          <div class="card-body">
+            <h3>Et Latterlig Juleshow – julebord med Stand Up Trondheim</h3>
+            <div class="badges"><span class="badge">Pris ved bestilling</span></div>
+            <ul class="meta">
+              <li><strong>Tid:</strong> 4.–12. desember 2026 (bl.a. onsdag 9. desember kl. 17:00)</li>
+              <li><strong>Sted:</strong> Trondheim Spektrum (Elvesvingen)</li>
+            </ul>
+            <p class="desc">Kombinert julebord og humorshow med komikere fra Stand Up Trondheim.</p>
+            <div class="card-footer">
+              <a href="https://trondheim.whatson.no/events/et-latterlig-juleshow-MjQyMjExLDIwMjYtMTItMDkgMTc6MDA=" target="_blank" rel="noopener">Les mer hos What's On Trondheim &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <section id="konserter" class="category">
+      <h2>Konserter <span class="count">5 arrangementer</span></h2>
+      <div class="grid">
+
+        <article class="card">
+          <figure class="card-media">
+            <img src="https://trondheimspektrum.no/sites/default/files/styles/node_main_image/public/media-image/2026-05/LW%20_%201920x1080_0.png" alt="Lars Winnerbäck i Trondheim Spektrum" loading="lazy">
+            <figcaption>Offisielt konsertbilde for Lars Winnerbäck i Trondheim Spektrum.</figcaption>
+          </figure>
+          <div class="card-body">
+            <h3>Lars Winnerbäck</h3>
+            <div class="badges"><span class="badge">Billetter via arrangør</span></div>
+            <ul class="meta">
+              <li><strong>Tid:</strong> Fredag 27. november 2026 kl. 19:30 (dørene åpner kl. 18:00)</li>
+              <li><strong>Sted:</strong> Trondheim Spektrum</li>
+            </ul>
+            <p class="desc">Stor arenakonsert med den svenske låtskriveren og hans faste band.</p>
+            <div class="card-footer">
+              <a href="https://trondheimspektrum.no/arrangement/lars-winnerback-i-trondheim-spektrum" target="_blank" rel="noopener">Les mer hos Trondheim Spektrum &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <figure class="card-media">
+            <img src="https://rosendalteater.no/uploads/images/_1000xAUTO_crop_center-center_none/67321/Heimfestival.jpg" alt="Konsert på Rosendal Teater" loading="lazy">
+            <figcaption>Arrangementsbilde fra Rosendal Teaters bildearkiv.</figcaption>
+          </figure>
+          <div class="card-body">
+            <h3>Trondheimsbrisen</h3>
+            <div class="badges"><span class="badge">Billett via Rosendal Teater</span></div>
+            <ul class="meta">
+              <li><strong>Tid:</strong> Fredag 27. november 2026 kl. 18:00</li>
+              <li><strong>Sted:</strong> Rosendal Teater (Rosendal Kafé)</li>
+            </ul>
+            <p class="desc">Konsertkveld viet indierock fra Trondheim med blant andre Future Nostalgia, Trøndershop og Skræng.</p>
+            <div class="card-footer">
+              <a href="https://rosendalteater.no/program/trondheimsbrisen" target="_blank" rel="noopener">Les mer hos Rosendal Teater &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <figure class="card-media">
+            <img src="https://www.olavshallen.no/imager/bilder/forestillinger/34228267/ramblinwoman_cu_b73b3f096141bb39826ab4c00150ffd8.jpg" alt="Patti Smith 80 år – En hyllestkonsert" loading="lazy">
+            <figcaption>Rambling Women hyller Patti Smith i Olavshallen.</figcaption>
+          </figure>
+          <div class="card-body">
+            <h3>Patti Smith 80 år – En hyllestkonsert</h3>
+            <div class="badges"><span class="badge">Fra kr 450,-</span></div>
+            <ul class="meta">
+              <li><strong>Tid:</strong> Tirsdag 8. desember 2026 kl. 19:30–21:00</li>
+              <li><strong>Sted:</strong> Olavshallen (Lille sal)</li>
+            </ul>
+            <p class="desc">Hyllestkonsert i regi av Rambling Women i anledning Patti Smiths 80-årsdag.</p>
+            <div class="card-footer">
+              <a href="https://trdevents.no/arrangement/patti-smith-80-ar-en-hyllestkonsert-O0EMTU" target="_blank" rel="noopener">Les mer hos TRD Events &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <figure class="card-media">
+            <img src="https://www.olavshallen.no/imager/bilder/forestillinger/34403352/Arve-Tellfsen_b73b3f096141bb39826ab4c00150ffd8.jpg" alt="Festkonsert for Arve Tellefsen" loading="lazy">
+            <figcaption>Arve Tellefsen – pressebilde fra Olavshallen.</figcaption>
+          </figure>
+          <div class="card-body">
+            <h3>Festkonsert for Arve Tellefsen</h3>
+            <div class="badges">
+              <span class="badge">Ordinær kr 895,-</span>
+              <span class="badge soldout">Utsolgt (venteliste)</span>
+            </div>
+            <ul class="meta">
+              <li><strong>Tid:</strong> Torsdag 10. desember 2026 kl. 19:30</li>
+              <li><strong>Sted:</strong> Olavshallen (Store sal)</li>
+            </ul>
+            <p class="desc">Storslått 90-årsfeiring for fiolinisten med venner og gjester på scenen i Store sal.</p>
+            <div class="card-footer">
+              <a href="https://www.olavshallen.no/forestillinger/2026-10-09-festkonsert-for-arve-tellefsen" target="_blank" rel="noopener">Les mer hos Olavshallen &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <figure class="card-media">
+            <img src="https://www.eventim.no/obj/media/NO-eventim/teaser/evo/artwork/2026/inawroldsen_1240x480.png" alt="Ina Wroldsen – The Business of Christmas 2026" loading="lazy">
+            <figcaption>Offisiell turnéplakat for Ina Wroldsen – «The Business of Christmas 2026».</figcaption>
+          </figure>
+          <div class="card-body">
+            <h3>Ina Wroldsen – The Business of Christmas 2026</h3>
+            <div class="badges">
+              <span class="badge">Ordinær kr 799,-</span>
+              <span class="badge soldout">Lørdag kl. 20:30 utsolgt</span>
+            </div>
+            <ul class="meta">
+              <li><strong>Tid:</strong> Lørdag 12. desember kl. 16:30 &amp; 20:30, søndag 13. desember kl. 20:00</li>
+              <li><strong>Sted:</strong> Olavshallen (Store sal)</li>
+            </ul>
+            <p class="desc">Personlig førjulskonsert i Store sal med låter fra julealbumet, historier og gjest Vetle Røsten.</p>
+            <div class="card-footer">
+              <a href="https://www.olavshallen.no/forestillinger/2026-02-16-ina-wroldsen-the-business-of-christmas-2026" target="_blank" rel="noopener">Les mer hos Olavshallen &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <section id="utstillinger" class="category">
+      <h2>Utstillinger og annet <span class="count">2 arrangementer</span></h2>
+      <div class="grid">
+
+        <article class="card">
+          <figure class="card-media">
+            <img src="https://samtidskunst.no/imager/digitalocean/156557/webs-Elly-Vadseth-Fjord-Scrying-_-Gelatinous-Epistemes_0d62a738c02ffbbe9dbe3ab9eaf695ae.png" alt="Elly S. Vadseth: Det som flyter mellom verdener" loading="lazy">
+            <figcaption>Verkbilde fra Elly S. Vadseths utstilling ved Trøndelag senter for samtidskunst.</figcaption>
+          </figure>
+          <div class="card-body">
+            <h3>Elly S. Vadseth: Det som flyter mellom verdener</h3>
+            <div class="badges"><span class="badge free">Gratis inngang</span></div>
+            <ul class="meta">
+              <li><strong>Tid:</strong> Åpner fredag 4. desember 2026 (vises til 18. desember)</li>
+              <li><strong>Sted:</strong> Trøndelag senter for samtidskunst (Fjordgata 11)</li>
+            </ul>
+            <p class="desc">Separatutstilling ved samtidskunstsenteret i Midtbyen.</p>
+            <div class="card-footer">
+              <a href="https://samtidskunst.no/" target="_blank" rel="noopener">Les mer hos Trøndelag senter for samtidskunst &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <figure class="card-media">
+            <img src="https://julemarkedet-trondheim.no/wp-content/uploads/2022/06/Julemarked-photo_Mykola_Ksenofontov-DSC08230_redigert.jpg" alt="Julemarkedet i Trondheim på Torvet" loading="lazy">
+            <figcaption>Stemningsbilde fra Julemarkedet i Trondheim (foto: Mykola Ksenofontov).</figcaption>
+          </figure>
+          <div class="card-body">
+            <h3>Julemarkedet i Trondheim</h3>
+            <div class="badges"><span class="badge free">Gratis adgang</span></div>
+            <ul class="meta">
+              <li><strong>Tid:</strong> Onsdag 2. – mandag 21. desember 2026</li>
+              <li><strong>Sted:</strong> Torvet i Trondheim</li>
+            </ul>
+            <p class="desc">Årlig førjulsmarked med lokale matprodusenter, kunsthåndverk og kulturprogram i Lavvoen.</p>
+            <div class="card-footer">
+              <a href="https://trdevents.no/" target="_blank" rel="noopener">Les mer hos TRD Events &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
   </main>
+
+  <footer class="site-footer">
+    Satt sammen og publisert av Eleseus · <a href="https://github.com/slart11/trondheim-kulturkalender" target="_blank" rel="noopener">slart11/trondheim-kulturkalender</a>
+  </footer>
 </body>
 </html>
-<!-- Testpublisering 2026-11-26 14:25 -->
